@@ -169,6 +169,18 @@ body {
         <span class="pr-sub">Same games, against the goals actually scored</span>
       </div>
     </div>
+    <div class="pr-card">
+      <h2>Projected goals vs Final xG, by team</h2>
+      <p class="pr-note">Season totals for each team in the games with Final xG: Solio’s projected goals for and against, next to the xG they actually created and conceded. Highest Final xG for first.</p>
+      <div class="pr-scroll">
+        <table class="pr-table">
+          <thead><tr>
+            <th>Team</th><th class="pr-r">P</th><th class="pr-r">Proj. for</th><th class="pr-r">xG for</th><th class="pr-r">Proj. against</th><th class="pr-r">xG against</th>
+          </tr></thead>
+          <tbody id="xg-teams"></tbody>
+        </table>
+      </div>
+    </div>
   </section>
 
   <section class="pr-card" id="by-gameweek">
@@ -224,7 +236,7 @@ body {
   <details class="pr-foot">
     <summary>How it’s counted</summary>
     <p>Solio Analytics (@robtfpl) publishes each team’s projected goals from sharp betting markets before every gameweek; these are the final updates. To judge them like a scoreline, each team’s projected goals is rounded down to a whole number, so 1.84 v 0.95 becomes 1–0 and 2.67 v 0.53 becomes 2–0. Results, exact scores, backed the wrong team, clean sheets, teams scoring 2+ and the league table all use that rounded-down scoreline: a clean sheet is called when the opponent is projected under 1 goal, and 2+ is called when a team is projected 2 goals or more. Solio’s clean sheet percentages aren’t used.</p>
-    <p>Projections were copied from Solio’s weekly graphics. Results are full-time scores. Match xG comes from xG Stat; gameweek 2 and Newcastle v Everton aren’t included yet, so they show a dash and are left out of the xG comparison.</p>
+    <p>Projections were copied from Solio’s weekly graphics. Results are full-time scores. Match xG comes from xG Stat; gameweek 2, Newcastle v Everton and gameweeks 11–14 aren’t included yet, so they show a dash and are left out of the xG comparison.</p>
   </details>
 </div>
 
@@ -333,6 +345,46 @@ const MATCHES = [
   [10, "BHA", "BRE", 1.88, 1.25, 28, 14, 2, 0],
   [10, "IPS", "BOU", 1.15, 1.73, 16, 31, 1, 2],
   [10, "MUN", "AVL", 1.72, 1.41, 24, 17, 4, 4],
+  [11, "MCI", "FUL", 2.49, 0.99, 35, 6, 1, 1],
+  [11, "AVL", "SUN", 1.81, 1.04, 34, 15, 0, 0],
+  [11, "COV", "CRY", 1.49, 1.39, 24, 22, 3, 2],
+  [11, "NEW", "ARS", 0.93, 1.97, 12, 38, 2, 2],
+  [11, "LIV", "MUN", 2.08, 1.23, 28, 11, 4, 0],
+  [11, "BOU", "NFO", 1.58, 0.99, 36, 20, 2, 0],
+  [11, "CHE", "LEE", 1.57, 1.11, 32, 20, 1, 4],
+  [11, "TOT", "IPS", 2.11, 0.98, 37, 11, 2, 0],
+  [11, "HUL", "BHA", 0.88, 2.02, 12, 41, 2, 0],
+  [11, "BRE", "EVE", 1.56, 1.20, 29, 20, 4, 0],
+  [12, "NFO", "CHE", 1.45, 1.26, 27, 22, 3, 2],
+  [12, "MUN", "BRE", 1.71, 1.44, 23, 17, 0, 4],
+  [12, "EVE", "LIV", 1.11, 1.87, 13, 31, 1, 1],
+  [12, "CRY", "HUL", 1.69, 1.13, 31, 17, 2, 3],
+  [12, "SUN", "TOT", 1.03, 1.54, 20, 35, 0, 2],
+  [12, "LEE", "COV", 2.03, 0.88, 40, 11, 3, 0],
+  [12, "IPS", "AVL", 1.32, 1.78, 15, 25, 2, 2],
+  [12, "BHA", "NEW", 2.12, 1.09, 32, 10, 0, 1],
+  [12, "FUL", "BOU", 1.34, 1.45, 23, 25, 1, 2],
+  [12, "ARS", "MCI", 1.67, 1.15, 31, 18, 2, 2],
+  [13, "COV", "IPS", 1.51, 1.39, 24, 22, 2, 0],
+  [13, "HUL", "NFO", 1.06, 1.58, 19, 33, 1, 1],
+  [13, "MCI", "LEE", 1.94, 1.08, 32, 13, 2, 0],
+  [13, "AVL", "EVE", 1.71, 1.15, 30, 17, 2, 1],
+  [13, "NEW", "MUN", 1.77, 1.60, 20, 16, 2, 1],
+  [13, "CHE", "CRY", 2.16, 1.14, 30, 10, 2, 1],
+  [13, "LIV", "SUN", 2.39, 0.74, 46, 7, 2, 1],
+  [13, "BOU", "BHA", 1.68, 1.32, 26, 18, 0, 0],
+  [13, "BRE", "ARS", 1.11, 1.65, 18, 32, 1, 1],
+  [13, "TOT", "FUL", 1.74, 0.99, 36, 16, 1, 1],
+  [14, "CHE", "LIV", 1.47, 1.92, 14, 22, 3, 0],
+  [14, "AVL", "CRY", 1.95, 1.10, 32, 13, 3, 3],
+  [14, "MUN", "COV", 2.21, 1.15, 30, 9, 3, 1],
+  [14, "BRE", "MCI", 1.41, 1.80, 16, 24, 1, 1],
+  [14, "NEW", "SUN", 1.68, 0.97, 37, 18, 0, 1],
+  [14, "BOU", "HUL", 2.18, 0.75, 46, 10, 0, 2],
+  [14, "LEE", "IPS", 2.07, 0.82, 43, 11, 2, 1],
+  [14, "NFO", "BHA", 1.17, 1.43, 23, 31, 0, 0],
+  [14, "EVE", "FUL", 1.41, 1.21, 29, 24, 2, 2],
+  [14, "TOT", "ARS", 1.05, 1.57, 19, 33, 1, 1],
 ];
 
 // Actual match xG from xG Stat: "gameweek-HOME-AWAY": [home xG, away xG]
@@ -535,6 +587,24 @@ const XG = {
     }
     tr.append(td);
     leagueBody.append(tr);
+  });
+
+  // Projected goals vs Final xG, team totals (games with xG only)
+  const xgt = new Map();
+  for (const r of scored.filter((d) => d.xg)) {
+    for (const [team, pf, pa, xf, xa] of [[r.home, r.hx, r.ax, r.xg[0], r.xg[1]], [r.away, r.ax, r.hx, r.xg[1], r.xg[0]]]) {
+      const g = xgt.get(team) || { team, p: 0, pf: 0, pa: 0, xf: 0, xa: 0 };
+      g.p++; g.pf += pf; g.pa += pa; g.xf += xf; g.xa += xa;
+      xgt.set(team, g);
+    }
+  }
+  const xgBody = document.getElementById('xg-teams');
+  [...xgt.values()].sort((a, b) => b.xf - a.xf || a.team.localeCompare(b.team)).forEach((g) => {
+    const tr = document.createElement('tr');
+    clubCell(tr, g.team);
+    cell(tr, g.p, 'pr-r');
+    for (const v of [g.pf, g.xf, g.pa, g.xa]) cell(tr, v.toFixed(2), 'pr-r');
+    xgBody.append(tr);
   });
 
   // By team hit rates
