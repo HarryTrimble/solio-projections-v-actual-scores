@@ -208,32 +208,6 @@ a { color: var(--c1); }
     </div>
   </section>
 
-  <section class="pr-card" id="player-goals">
-    <h2>Player goal projections vs goals scored</h2>
-    <p class="pr-note">The 40 players the spread markets rated most likely to score each week, from Rob T’s “Market projected goals” graphic, set against what they actually scored. The market assumes each player starts, so the expected totals count only players who did.</p>
-    <div class="pr-tabs" role="tablist" aria-label="Player projections gameweek" id="pg-tabs"></div>
-    <div class="pr-pg-grid">
-      <div class="pr-pg"><span class="pr-num"><span data-pg="goals">—</span><span class="pr-pg-of"> / <span data-pg="xgoals">—</span></span></span><span class="pr-label">Goals scored vs projected</span><span class="pr-sub">by the <span data-pg="starters">—</span> listed players who started</span></div>
-      <div class="pr-pg"><span class="pr-num"><span data-pg="scorers">—</span><span class="pr-pg-of"> / <span data-pg="xscorers">—</span></span></span><span class="pr-label">Players who scored vs expected</span><span class="pr-sub">expected = the market’s 1+ goal chances added up</span></div>
-    </div>
-    <p class="pr-note pr-pg-extra" id="pg-extra"></p>
-    <div id="pg-total-wrap" hidden>
-      <div class="pr-scroll">
-        <table class="pr-table pr-pg-table">
-          <thead><tr><th>Player</th><th class="pr-r">Market projection</th><th class="pr-r">Goals</th><th class="pr-r">+/−</th><th class="pr-r">Actual xG</th></tr></thead>
-          <tbody id="pg-total"></tbody>
-        </table>
-      </div>
-      <button type="button" class="pr-pg-more" id="pg-more"></button>
-    </div>
-    <div class="pr-scroll" id="pg-week-wrap">
-      <table class="pr-table pr-pg-table">
-        <thead><tr><th class="pr-r pr-hide-sm">#</th><th>Player</th><th class="pr-hide-sm">Opp</th><th class="pr-r">Market projection</th><th class="pr-r pr-hide-sm">1+</th><th class="pr-r">Mins</th><th class="pr-r">Goals</th><th class="pr-r">Actual xG</th></tr></thead>
-        <tbody id="pg-rows"></tbody>
-      </table>
-    </div>
-  </section>
-
   <section class="pr-card" id="by-gameweek">
     <h2>Hit rate by gameweek</h2>
     <p class="pr-note">Share of each week’s games where the projections got the result, and the exact score, right.</p>
@@ -280,6 +254,32 @@ a { color: var(--c1); }
           <th class="pr-r">Pos</th><th>Team</th><th class="pr-r">P</th><th class="pr-r pr-hide-sm">W</th><th class="pr-r pr-hide-sm">D</th><th class="pr-r pr-hide-sm">L</th><th class="pr-r pr-hide-sm">GF</th><th class="pr-r pr-hide-sm">GA</th><th class="pr-r">GD</th><th class="pr-r">Pts</th><th class="pr-r">Actual</th>
         </tr></thead>
         <tbody id="league-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="pr-card" id="player-goals">
+    <h2>Player goal projections vs goals scored</h2>
+    <p class="pr-note">The 40 players the spread markets rated most likely to score each week, from Rob T’s “Market projected goals” graphic, set against what they actually scored. The market assumes each player starts, so the expected totals count only players who did.</p>
+    <div class="pr-tabs" role="tablist" aria-label="Player projections gameweek" id="pg-tabs"></div>
+    <div class="pr-pg-grid">
+      <div class="pr-pg"><span class="pr-num"><span data-pg="goals">—</span><span class="pr-pg-of"> / <span data-pg="xgoals">—</span></span></span><span class="pr-label">Goals scored vs projected</span><span class="pr-sub">by the <span data-pg="starters">—</span> listed players who started</span></div>
+      <div class="pr-pg"><span class="pr-num"><span data-pg="scorers">—</span><span class="pr-pg-of"> / <span data-pg="xscorers">—</span></span></span><span class="pr-label">Players who scored vs expected</span><span class="pr-sub">expected = the market’s 1+ goal chances added up</span></div>
+    </div>
+    <p class="pr-note pr-pg-extra" id="pg-extra"></p>
+    <div id="pg-total-wrap" hidden>
+      <div class="pr-scroll">
+        <table class="pr-table pr-pg-table">
+          <thead><tr><th>Player</th><th class="pr-r">Market projection</th><th class="pr-r">Goals</th><th class="pr-r">+/−</th><th class="pr-r">Actual xG</th></tr></thead>
+          <tbody id="pg-total"></tbody>
+        </table>
+      </div>
+      <button type="button" class="pr-pg-more" id="pg-more"></button>
+    </div>
+    <div class="pr-scroll" id="pg-week-wrap">
+      <table class="pr-table pr-pg-table">
+        <thead><tr><th class="pr-r pr-hide-sm">#</th><th>Player</th><th class="pr-hide-sm">Opp</th><th class="pr-r">Market projection</th><th class="pr-r pr-hide-sm">1+</th><th class="pr-r">Mins</th><th class="pr-r">Goals</th><th class="pr-r">Actual xG</th></tr></thead>
+        <tbody id="pg-rows"></tbody>
       </table>
     </div>
   </section>
