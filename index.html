@@ -215,7 +215,7 @@ a { color: var(--c1); }
     <div id="pg-total-wrap" hidden>
       <div class="pr-scroll">
         <table class="pr-table pr-pg-table">
-          <thead><tr><th>Player</th><th class="pr-r">Listed</th><th class="pr-r">Proj.</th><th class="pr-r">Goals</th><th class="pr-r">+/−</th></tr></thead>
+          <thead><tr><th>Player</th><th class="pr-r">Proj.</th><th class="pr-r">Goals</th><th class="pr-r">+/−</th></tr></thead>
           <tbody id="pg-total"></tbody>
         </table>
       </div>
@@ -1325,7 +1325,6 @@ const XG = {
         const td = document.createElement('td'); td.append(club(p.team));
         const n = document.createElement('span'); n.className = 'pr-pg-name'; n.textContent = p.name; td.firstChild.replaceChild(n, td.firstChild.lastChild);
         tr.append(td);
-        cell(tr, p.n, 'pr-r pr-muted');
         cell(tr, p.x.toFixed(2), 'pr-r');
         cell(tr, p.g, 'pr-r pr-pg-goals');
         cell(tr, (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d).toFixed(2), 'pr-r' + (d < 0 ? ' pr-muted' : ''));
