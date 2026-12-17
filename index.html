@@ -163,12 +163,12 @@ a { color: var(--c1); }
       <div class="pr-tile">
         <span class="pr-num"><span data-t="cs_called_pct">—</span>%</span>
         <span class="pr-label">Clean sheets</span>
-        <span class="pr-sub"><span data-t="cs_right">—</span> of the <span data-t="cs_called">—</span> times the opponent was projected under 1 goal, the clean sheet was kept</span>
+        <span class="pr-sub"><span data-t="cs_right">—</span> of the <span data-t="cs_called">—</span> times the opponent was projected under 0.5 goals, the clean sheet was kept</span>
       </div>
       <div class="pr-tile">
         <span class="pr-num"><span data-t="g2_called_pct">—</span>%</span>
         <span class="pr-label">Teams scoring 2+</span>
-        <span class="pr-sub"><span data-t="g2_right">—</span> of the <span data-t="g2_called">—</span> times a team was projected 2 goals or more, it scored 2+</span>
+        <span class="pr-sub"><span data-t="g2_right">—</span> of the <span data-t="g2_called">—</span> times a team was projected 1.5 goals or more, it scored 2+</span>
       </div>
     </div>
   </section>
@@ -248,7 +248,7 @@ a { color: var(--c1); }
     <section class="pr-card" id="matches">
       <h2>Match by match</h2>
       <div class="pr-tabs" role="tablist" aria-label="Gameweek" id="gw-tabs"></div>
-      <p class="pr-note">Solio’s projected goals next to the real score and the match xG, home team first. Result and Score are judged on the projections rounded down to whole goals.</p>
+      <p class="pr-note">Solio’s projected goals next to the real score and the match xG, home team first. Result and Score are judged on the projections rounded to the nearest goal (0.5 and above rounds up).</p>
       <div class="pr-scroll">
         <table class="pr-table">
           <thead><tr>
@@ -276,7 +276,7 @@ a { color: var(--c1); }
 
   <section class="pr-card" id="league-table">
     <h2>League table if Solio was 100% right</h2>
-    <p class="pr-note">The Premier League table built from the projected scores rounded down, as if every one had come true. “Actual” is where each team really sits after the same games; the arrow shows how far the projections had them above or below that.</p>
+    <p class="pr-note">The Premier League table built from the projected scores rounded to the nearest goal, as if every one had come true. “Actual” is where each team really sits after the same games; the arrow shows how far the projections had them above or below that.</p>
     <div class="pr-wide">
       <table class="pr-table pr-league">
         <thead><tr>
@@ -289,7 +289,7 @@ a { color: var(--c1); }
 
   <details class="pr-foot">
     <summary>How it’s counted</summary>
-    <p>Solio Analytics (@robtfpl) publishes each team’s projected goals from sharp betting markets before every gameweek; these are the final updates. To judge them like a scoreline, each team’s projected goals is rounded down to a whole number, so 1.84 v 0.95 becomes 1–0 and 2.67 v 0.53 becomes 2–0. Results, exact scores, backed the wrong team, clean sheets, teams scoring 2+ and the league table all use that rounded-down scoreline: a clean sheet is called when the opponent is projected under 1 goal, and 2+ is called when a team is projected 2 goals or more. Solio’s clean sheet percentages aren’t used.</p>
+    <p>Solio Analytics (@robtfpl) publishes each team’s projected goals from sharp betting markets before every gameweek; these are the final updates. To judge them like a scoreline, each team’s projected goals is rounded to the nearest whole number: 0.49 and below rounds down, 0.5 and above rounds up. So 1.24 v 1.57 becomes 1–2 and 2.67 v 0.43 becomes 3–0. Results, exact scores, backed the wrong team, clean sheets, teams scoring 2+ and the league table all use that rounded scoreline: a clean sheet is called when the opponent is projected under 0.5 goals, and 2+ is called when a team is projected 1.5 goals or more. Solio’s clean sheet percentages aren’t used.</p>
     <p>Projections were copied from Solio’s weekly graphics. Results are full-time scores. Match xG is Opta’s, taken from the FPL API by adding up each team’s players’ expected goals, so own goals aren’t counted.</p>
   </details>
 </div>
@@ -1220,7 +1220,8 @@ const XG = {
   const pct = (a, b) => (b ? Math.round(a / b * 100) : 0);
 
   const scored = MATCHES.map(([gw, home, away, hx, ax, hcs, acs, ah, aa]) => {
-    const ph = Math.floor(hx), pa = Math.floor(ax);
+    // Round to the nearest goal: 0.49 and below down, 0.5 and above up
+    const ph = Math.round(hx), pa = Math.round(ax);
     return {
       gw, home, away, hx, ax, hcs, acs, ph, pa, ah, aa, xg: XG[gw + '-' + home + '-' + away] || null,
       result: sign(ph - pa) === sign(ah - aa),
@@ -1255,6 +1256,13 @@ const XG = {
   T.gap_goals = gaps.length ? (gaps.reduce((a, [p, , g]) => a + Math.abs(p - g), 0) / gaps.length).toFixed(2) : '—';
 
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = String(T[el.dataset.t]); });
+  // A call that was never made gets a dash rather than 0%
+  for (const [n, sub] of [['cs', 'No team was projected under 0.5 goals, so a clean sheet was never called.'], ['g2', 'No team was projected 1.5 goals or more, so 2+ was never called.']]) {
+    if (T[n + '_called']) continue;
+    const tile = document.querySelector(`[data-t="${n}_called_pct"]`).closest('.pr-tile');
+    tile.querySelector('.pr-num').textContent = '–';
+    tile.querySelector('.pr-sub').textContent = sub;
+  }
 
   // Club icons: one colour = solid; [left, right] = split down the middle; { top, bottom } = split across
   const CLUB_COLOURS = {
