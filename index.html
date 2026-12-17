@@ -119,6 +119,8 @@ a { color: var(--c1); }
 .pr-pg-table .pr-muted { color: var(--muted); }
 .pr-pg-table th { white-space: normal; vertical-align: bottom; }
 .pr-pg-table .pr-club { white-space: normal; }
+#vs-xg th { white-space: normal; vertical-align: bottom; }
+@media (max-width: 480px) { #vs-xg th, #vs-xg td { padding-left: .3rem; padding-right: .3rem; } #vs-xg th { letter-spacing: 0; } }
 @media (max-width: 480px) { .pr-pg-table th, .pr-pg-table td { padding-left: .3rem; padding-right: .3rem; } .pr-pg-table th { letter-spacing: 0; } }
 .pr-pg-table tr.pr-pg-hit td { background: var(--orange-cell); }
 .pr-pg-table tr.pr-pg-miss td { background: var(--blue-cell); }
@@ -180,27 +182,14 @@ a { color: var(--c1); }
   <section class="pr-fpl" id="vs-xg">
     <div>
       <h2 class="pr-section-h">Projections vs xG</h2>
-      <p class="pr-section-note">How far Solio’s projected goals were from what each team actually created (xG) and actually scored, on average per team per game. Lower is closer.</p>
-    </div>
-    <div class="pr-fpl-tiles">
-      <div class="pr-tile">
-        <span class="pr-num"><span data-t="gap_xg">—</span></span>
-        <span class="pr-label">Goals away from the xG</span>
-        <span class="pr-sub">Across the <span data-t="xg_games">—</span> games with xG</span>
-      </div>
-      <div class="pr-tile">
-        <span class="pr-num"><span data-t="gap_goals">—</span></span>
-        <span class="pr-label">Goals away from the real score</span>
-        <span class="pr-sub">Same games, against the goals actually scored</span>
-      </div>
     </div>
     <div class="pr-card">
       <h2>Projected goals vs Final xG, by team</h2>
-      <p class="pr-note">Season totals for each team in the games with Final xG: Solio’s projected goals for and against, next to the xG they actually created and conceded. Highest Final xG for first.</p>
+      <p class="pr-note">Season totals for each team: Solio’s projected goals for and against, next to the xG they actually created and conceded. Highest actual xG first.</p>
       <div class="pr-scroll">
         <table class="pr-table">
           <thead><tr>
-            <th>Team</th><th class="pr-r">P</th><th class="pr-r">Proj. for</th><th class="pr-r">xG for</th><th class="pr-r">Proj. against</th><th class="pr-r">xG against</th>
+            <th>Team</th><th class="pr-r">Games</th><th class="pr-r">Proj. xG</th><th class="pr-r">Actual xG</th><th class="pr-r">Proj. xGC</th><th class="pr-r">Actual xGC</th>
           </tr></thead>
           <tbody id="xg-teams"></tbody>
         </table>
