@@ -215,7 +215,6 @@ a { color: var(--c1); }
     <div class="pr-pg-grid">
       <div class="pr-pg"><span class="pr-num"><span data-pg="goals">—</span><span class="pr-pg-of"> / <span data-pg="xgoals">—</span></span></span><span class="pr-label">Goals scored vs projected</span><span class="pr-sub">by the <span data-pg="starters">—</span> listed players who started</span></div>
       <div class="pr-pg"><span class="pr-num"><span data-pg="scorers">—</span><span class="pr-pg-of"> / <span data-pg="xscorers">—</span></span></span><span class="pr-label">Players who scored vs expected</span><span class="pr-sub">expected = the market’s 1+ goal chances added up</span></div>
-      <div class="pr-pg"><span class="pr-num"><span data-pg="top10">—</span><span class="pr-pg-of"> / 10</span></span><span class="pr-label">Top 10 who scored</span><span class="pr-sub" data-pg="top10names">—</span></div>
     </div>
     <p class="pr-note pr-pg-extra" id="pg-extra"></p>
     <div id="pg-total-wrap" hidden>
@@ -226,12 +225,6 @@ a { color: var(--c1); }
         </table>
       </div>
       <button type="button" class="pr-pg-more" id="pg-more"></button>
-    </div>
-    <div class="pr-scroll" id="pg-season-wrap" hidden>
-      <table class="pr-table pr-pg-table">
-        <thead><tr><th>GW</th><th class="pr-r">Goals / proj.</th><th class="pr-r">Scorers / exp.</th><th class="pr-r">Top 10</th></tr></thead>
-        <tbody id="pg-season"></tbody>
-      </table>
     </div>
     <div class="pr-scroll" id="pg-week-wrap">
       <table class="pr-table pr-pg-table">
@@ -1358,7 +1351,6 @@ const XG = {
         starters: st.length,
         scorers: st.filter((r) => r[9] > 0).length,
         xscorers: st.reduce((a, r) => a + r[6], 0) / 100,
-        top10: rows.filter((r) => r[1] <= 10 && r[9] > 0).length,
       };
     };
     let showAll = false;
@@ -1369,8 +1361,6 @@ const XG = {
         xgoals: list.reduce((a, r) => a + r[5], 0).toFixed(1),
         scorers: list.filter((r) => r[9] > 0).length,
         xscorers: (list.reduce((a, r) => a + r[6], 0) / 100).toFixed(1),
-        top10: (list.filter((r) => r[1] <= 10 && r[9] > 0).length / gws.length).toFixed(1),
-        top10names: `on average, across ${gws.length} gameweeks`,
       };
       document.querySelectorAll('#player-goals [data-pg]').forEach((el) => { el.textContent = String(V[el.dataset.pg]); });
       subStarters.textContent = `by all ${list.length} listings across ${gws.length} gameweeks`;
@@ -1404,31 +1394,13 @@ const XG = {
       more.textContent = showAll ? 'Show top 20 only' : `Show all ${players.length} players`;
     };
     document.getElementById('pg-more').addEventListener('click', () => { showAll = !showAll; draw(); });
-    const drawSeason = () => {
-      const all = sum(PLAYER_GOALS);
-      const V = { goals: all.goals, xgoals: all.xgoals.toFixed(1), starters: all.starters, scorers: all.scorers, xscorers: all.xscorers.toFixed(1),
-        top10: (all.top10 / gws.length).toFixed(1), top10names: `on average, across ${gws.length} gameweeks (${all.top10} of ${gws.length * 10})` };
-      document.querySelectorAll('#player-goals [data-pg]').forEach((el) => { el.textContent = String(V[el.dataset.pg]); });
-      document.getElementById('pg-extra').textContent = 'Totals count only listed players who started. Highlighted weeks are the ones where they scored more than projected. Pick a gameweek to see the players.';
-      const body = document.getElementById('pg-season'); body.replaceChildren();
-      for (const g of [...gws].reverse()) {
-        const s = sum(PLAYER_GOALS.filter((r) => r[0] === g));
-        const tr = document.createElement('tr');
-        if (s.goals > s.xgoals) tr.className = 'pr-pg-hit';
-        const pair = (a, b) => { const td = document.createElement('td'); td.className = 'pr-r'; const s1 = document.createElement('span'); s1.className = 'pr-pg-goals'; s1.textContent = a; const s2 = document.createElement('span'); s2.className = 'pr-muted'; s2.textContent = ' / ' + b; td.append(s1, s2); tr.append(td); };
-        cell(tr, 'GW' + g); pair(s.goals, s.xgoals.toFixed(1)); pair(s.scorers, s.xscorers.toFixed(1)); cell(tr, s.top10 + ' / 10', 'pr-r');
-        body.append(tr);
-      }
-    };
     const subStarters = document.querySelector('#player-goals [data-pg="starters"]').parentElement;
     const subStartersHTML = subStarters.innerHTML;
     const draw = () => {
       subStarters.innerHTML = subStartersHTML;
       document.getElementById('pg-total-wrap').hidden = pick !== 'total';
-      document.getElementById('pg-season-wrap').hidden = pick !== 'all';
-      document.getElementById('pg-week-wrap').hidden = pick === 'total' || pick === 'all';
+      document.getElementById('pg-week-wrap').hidden = pick === 'total';
       if (pick === 'total') { drawTotal(); return; }
-      if (pick === 'all') { drawSeason(); return; }
       const rows = PLAYER_GOALS.filter((r) => String(r[0]) === pick).sort((a, b) => a[1] - b[1]);
       const st = rows.filter((r) => r[8]);
       const V = {
@@ -1438,9 +1410,6 @@ const XG = {
         scorers: st.filter((r) => r[9] > 0).length,
         xscorers: (st.reduce((a, r) => a + r[6], 0) / 100).toFixed(1),
       };
-      const top = rows.slice(0, 10).filter((r) => r[9] > 0);
-      V.top10 = top.length;
-      V.top10names = top.length ? top.map((r) => r[2]).join(', ') : 'none of them';
       document.querySelectorAll('#player-goals [data-pg]').forEach((el) => { el.textContent = String(V[el.dataset.pg]); });
       const bench = rows.filter((r) => !r[8]);
       const benchGoals = bench.filter((r) => r[9] > 0);
@@ -1471,12 +1440,12 @@ const XG = {
       tabs.querySelectorAll('.pr-tab').forEach((b) => { const on = b.dataset.v === v; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
       draw();
     };
-    const keys = ['total', 'all', ...gws.map(String)];
+    const keys = ['total', ...gws.map(String)];
     keys.forEach((v, i) => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'pr-tab'; b.dataset.v = v;
-      b.textContent = v === 'total' ? 'Total' : v === 'all' ? 'By week' : 'GW' + v;
-      b.setAttribute('role', 'tab'); b.setAttribute('aria-label', v === 'total' ? 'Season total by player' : v === 'all' ? 'Each gameweek' : 'Gameweek ' + v);
+      b.textContent = v === 'total' ? 'Total' : 'GW' + v;
+      b.setAttribute('role', 'tab'); b.setAttribute('aria-label', v === 'total' ? 'Season total by player' : 'Gameweek ' + v);
       b.addEventListener('click', () => choose(v));
       b.addEventListener('keydown', (ev) => {
         const j = ev.key === 'ArrowRight' ? i + 1 : ev.key === 'ArrowLeft' ? i - 1 : null;
