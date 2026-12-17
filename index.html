@@ -108,6 +108,14 @@ body {
 .pr-yes, .pr-ok { color: var(--c1); }
 .pr-tip { background: var(--cell); border-color: var(--line); box-shadow: 0 8px 24px rgba(0,0,0,.5); }
 a { color: var(--c1); }
+.pr-pg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: var(--gap); margin: .75rem 0 .5rem; }
+.pr-pg { background: var(--cell); border-radius: var(--radius); padding: 1rem; }
+.pr-pg .pr-num { font-size: 2rem; }
+.pr-pg-of { color: var(--muted); font-weight: 500; font-size: 1.1rem; }
+.pr-pg-extra { margin: 0 0 .75rem; }
+.pr-pg-table .pr-muted { color: var(--muted); }
+.pr-pg-table tr.pr-pg-hit td { background: var(--orange-cell); }
+.pr-pg-table .pr-pg-goals { font-weight: 700; }
 .pr-foot { font-size: .8rem; color: var(--muted); }
 .pr-foot summary { cursor: pointer; }
 .pr-foot p { margin: .3rem 0 0; max-width: 70ch; }
@@ -188,6 +196,24 @@ a { color: var(--c1); }
           <tbody id="xg-teams"></tbody>
         </table>
       </div>
+    </div>
+  </section>
+
+  <section class="pr-card" id="player-goals">
+    <h2>Player goal projections vs goals scored</h2>
+    <p class="pr-note">The 40 players the spread markets rated most likely to score each week, from Rob T’s “Market projected goals” graphic, set against what they actually scored. The market assumes each player starts, so the expected totals count only players who did.</p>
+    <div class="pr-tabs" role="tablist" aria-label="Player projections gameweek" id="pg-tabs"></div>
+    <div class="pr-pg-grid">
+      <div class="pr-pg"><span class="pr-num"><span data-pg="goals">—</span><span class="pr-pg-of"> / <span data-pg="xgoals">—</span></span></span><span class="pr-label">Goals scored vs projected</span><span class="pr-sub">by the <span data-pg="starters">—</span> listed players who started</span></div>
+      <div class="pr-pg"><span class="pr-num"><span data-pg="scorers">—</span><span class="pr-pg-of"> / <span data-pg="xscorers">—</span></span></span><span class="pr-label">Players who scored vs expected</span><span class="pr-sub">expected = the market’s 1+ goal chances added up</span></div>
+      <div class="pr-pg"><span class="pr-num"><span data-pg="top10">—</span><span class="pr-pg-of"> / 10</span></span><span class="pr-label">Top 10 who scored</span><span class="pr-sub" data-pg="top10names">—</span></div>
+    </div>
+    <p class="pr-note pr-pg-extra" id="pg-extra"></p>
+    <div class="pr-scroll">
+      <table class="pr-table pr-pg-table">
+        <thead><tr><th class="pr-r">#</th><th>Player</th><th class="pr-hide-sm">Opp</th><th class="pr-r">Proj.</th><th class="pr-r pr-hide-sm">1+</th><th class="pr-r">Mins</th><th class="pr-r">Goals</th></tr></thead>
+        <tbody id="pg-rows"></tbody>
+      </table>
     </div>
   </section>
 
@@ -407,6 +433,134 @@ const MATCHES = [
 
 // Actual match xG from xG Stat: "gameweek-HOME-AWAY": [home xG, away xG]
 // Leave a match out if its xG isn't known yet; the page shows a dash.
+// Market player goal projections (Rob T, via Spreadex): the top 40 each gameweek
+// [gameweek, rank, player, team, opponent, projected goals, 1+ goal %, minutes, started (1/0), goals]
+const PLAYER_GOALS = [
+  [13, 1, "Haaland", "MCI", "LEE (H)", 0.82, 56, 90, 1, 1],
+  [13, 2, "Isak", "LIV", "SUN (H)", 0.65, 48, 90, 1, 0],
+  [13, 3, "Palmer", "CHE", "CRY (H)", 0.54, 42, 90, 1, 0],
+  [13, 4, "N. Jackson", "AVL", "EVE (H)", 0.53, 41, 73, 1, 0],
+  [13, 5, "Barnes", "NEW", "MUN (H)", 0.47, 38, 90, 1, 2],
+  [13, 6, "Emegha", "CHE", "CRY (H)", 0.44, 36, 90, 1, 0],
+  [13, 7, "Rogers", "CHE", "CRY (H)", 0.42, 35, 90, 1, 0],
+  [13, 8, "Evanilson", "BOU", "BHA (H)", 0.40, 33, 78, 1, 0],
+  [13, 9, "Osula", "NEW", "MUN (H)", 0.39, 32, 65, 1, 0],
+  [13, 10, "Calvert-Lewin", "LEE", "MCI (A)", 0.38, 32, 90, 1, 0],
+  [13, 11, "Gibbs-White", "NFO", "HUL (A)", 0.37, 31, 90, 1, 0],
+  [13, 12, "Szoboszlai", "LIV", "SUN (H)", 0.37, 31, 90, 1, 0],
+  [13, 13, "Mbeumo", "MUN", "NEW (A)", 0.37, 31, 45, 0, 0],
+  [13, 14, "Barry", "EVE", "AVL (A)", 0.37, 31, 81, 1, 0],
+  [13, 15, "Kroupi Jr", "BOU", "BHA (H)", 0.36, 30, 61, 1, 0],
+  [13, 16, "McBurnie", "HUL", "NFO (H)", 0.34, 29, 90, 1, 1],
+  [13, 17, "Delap", "NFO", "HUL (A)", 0.33, 28, 59, 1, 0],
+  [13, 18, "B. Fernandes", "MUN", "NEW (A)", 0.33, 28, 90, 1, 0],
+  [13, 19, "Wirtz", "LIV", "SUN (H)", 0.31, 27, 90, 1, 1],
+  [13, 20, "Barcola", "LIV", "SUN (H)", 0.31, 27, 27, 0, 1],
+  [13, 21, "Cherif", "COV", "IPS (H)", 0.31, 27, 1, 0, 0],
+  [13, 22, "Emersonn", "IPS", "COV (A)", 0.30, 26, 70, 1, 0],
+  [13, 23, "McGinn", "AVL", "EVE (H)", 0.29, 25, 90, 1, 0],
+  [13, 24, "Manzambi", "AVL", "EVE (H)", 0.29, 25, 84, 1, 0],
+  [13, 25, "Rudoni", "COV", "IPS (H)", 0.29, 25, 90, 1, 0],
+  [13, 26, "Ndiaye", "MCI", "LEE (H)", 0.27, 24, 61, 1, 0],
+  [13, 27, "Neto", "CHE", "CRY (H)", 0.27, 23, 90, 1, 0],
+  [13, 28, "Tavernier", "BOU", "BHA (H)", 0.26, 23, 28, 0, 0],
+  [13, 29, "Maeda", "IPS", "COV (A)", 0.26, 23, 0, 0, 0],
+  [13, 30, "Madueke", "ARS", "BRE (A)", 0.25, 22, 78, 1, 0],
+  [13, 31, "Rayan", "BOU", "BHA (H)", 0.24, 22, 78, 1, 0],
+  [13, 32, "Enciso", "IPS", "COV (A)", 0.24, 22, 90, 1, 0],
+  [13, 33, "O. Dango", "BRE", "ARS (H)", 0.24, 22, 90, 1, 1],
+  [13, 34, "Mac Allister", "LIV", "SUN (H)", 0.21, 19, 27, 0, 0],
+  [13, 35, "Enzo Fernández", "MCI", "LEE (H)", 0.21, 19, 81, 1, 1],
+  [13, 36, "Ødegaard", "ARS", "BRE (A)", 0.21, 19, 90, 1, 0],
+  [13, 37, "Isidor", "SUN", "LIV (A)", 0.19, 18, 90, 1, 1],
+  [13, 38, "Doku", "MCI", "LEE (H)", 0.19, 17, 81, 1, 0],
+  [13, 39, "Dorgu", "MUN", "NEW (A)", 0.19, 17, 45, 1, 0],
+  [13, 40, "Gboho", "COV", "IPS (H)", 0.19, 17, 76, 1, 0],
+  [14, 1, "Calvert-Lewin", "LEE", "IPS (H)", 0.72, 51, 90, 1, 2],
+  [14, 2, "Haaland", "MCI", "BRE (A)", 0.71, 51, 90, 1, 1],
+  [14, 3, "Evanilson", "BOU", "HUL (H)", 0.55, 42, 90, 1, 0],
+  [14, 4, "Isak", "LIV", "CHE (A)", 0.47, 38, 63, 1, 0],
+  [14, 5, "Mbeumo", "MUN", "COV (H)", 0.47, 37, 75, 1, 0],
+  [14, 6, "B. Fernandes", "MUN", "COV (H)", 0.47, 37, 90, 1, 1],
+  [14, 7, "Cunha", "MUN", "COV (H)", 0.47, 37, 68, 1, 2],
+  [14, 8, "N. Jackson", "AVL", "CRY (H)", 0.46, 37, 59, 1, 0],
+  [14, 9, "Barry", "EVE", "FUL (H)", 0.44, 36, 90, 1, 1],
+  [14, 10, "Igor Thiago", "BRE", "MCI (H)", 0.43, 35, 90, 1, 1],
+  [14, 11, "Havertz", "ARS", "TOT (A)", 0.41, 34, 60, 1, 0],
+  [14, 12, "Kluivert", "BOU", "HUL (H)", 0.41, 33, 90, 1, 0],
+  [14, 13, "Mateta", "CRY", "AVL (A)", 0.39, 32, 77, 1, 2],
+  [14, 14, "Muniz", "FUL", "EVE (A)", 0.39, 32, 90, 1, 0],
+  [14, 15, "Okafor", "LEE", "IPS (H)", 0.38, 32, 45, 1, 0],
+  [14, 16, "Osula", "NEW", "SUN (H)", 0.38, 32, 79, 1, 0],
+  [14, 17, "Tavernier", "BOU", "HUL (H)", 0.37, 31, 75, 1, 0],
+  [14, 18, "Emegha", "CHE", "LIV (H)", 0.35, 30, 29, 0, 1],
+  [14, 19, "Barnes", "NEW", "SUN (H)", 0.34, 29, 90, 1, 0],
+  [14, 20, "Rayan", "BOU", "HUL (H)", 0.33, 28, 62, 1, 0],
+  [14, 21, "Manzambi", "AVL", "CRY (H)", 0.33, 28, 45, 1, 0],
+  [14, 22, "Gibbs-White", "NFO", "BHA (H)", 0.31, 27, 90, 1, 0],
+  [14, 23, "Georginio", "BHA", "NFO (A)", 0.30, 26, 78, 1, 0],
+  [14, 24, "Solanke", "TOT", "ARS (H)", 0.29, 25, 90, 1, 0],
+  [14, 25, "Palmer", "CHE", "LIV (H)", 0.29, 25, 82, 1, 0],
+  [14, 26, "McGinn", "AVL", "CRY (H)", 0.29, 25, 77, 1, 0],
+  [14, 27, "Isidor", "SUN", "NEW (A)", 0.28, 24, 80, 1, 0],
+  [14, 28, "Szoboszlai", "LIV", "CHE (A)", 0.27, 24, 90, 1, 0],
+  [14, 29, "Igor Jesus", "NFO", "BHA (H)", 0.27, 24, 78, 1, 0],
+  [14, 30, "Thomas-Asante", "COV", "MUN (A)", 0.25, 22, 78, 1, 0],
+  [14, 31, "Rogers", "CHE", "LIV (H)", 0.25, 22, 90, 1, 0],
+  [14, 32, "Dewsbury-Hall", "EVE", "FUL (H)", 0.24, 22, 90, 1, 1],
+  [14, 33, "Wirtz", "LIV", "CHE (A)", 0.23, 21, 82, 1, 0],
+  [14, 34, "Ødegaard", "ARS", "TOT (A)", 0.23, 21, 61, 1, 0],
+  [14, 35, "O. Dango", "BRE", "MCI (H)", 0.23, 20, 90, 1, 0],
+  [14, 36, "Groß", "BHA", "NFO (A)", 0.23, 20, 90, 1, 0],
+  [14, 37, "Enzo Fernández", "MCI", "BRE (A)", 0.23, 20, 65, 1, 0],
+  [14, 38, "Barcola", "LIV", "CHE (A)", 0.21, 19, 59, 1, 0],
+  [14, 39, "Madueke", "ARS", "TOT (A)", 0.21, 19, 69, 1, 0],
+  [14, 40, "Anthony", "BRE", "MCI (H)", 0.21, 19, 66, 1, 0],
+  [15, 1, "Haaland", "MCI", "CHE (H)", 0.87, 58, 90, 1, 1],
+  [15, 2, "Igor Thiago", "BRE", "FUL (A)", 0.50, 40, 90, 1, 0],
+  [15, 3, "Havertz", "ARS", "BOU (H)", 0.48, 38, 81, 1, 1],
+  [15, 4, "N. Jackson", "AVL", "COV (A)", 0.48, 38, 90, 1, 3],
+  [15, 5, "Mateta", "CRY", "MUN (H)", 0.48, 38, 90, 1, 2],
+  [15, 6, "Isak", "LIV", "LEE (H)", 0.43, 35, 79, 1, 0],
+  [15, 7, "Muniz", "FUL", "BRE (H)", 0.42, 34, 90, 1, 0],
+  [15, 8, "Mbeumo", "MUN", "CRY (A)", 0.39, 32, 90, 1, 1],
+  [15, 9, "B. Fernandes", "MUN", "CRY (A)", 0.39, 32, 90, 1, 0],
+  [15, 10, "Barnes", "NEW", "IPS (A)", 0.38, 32, 75, 1, 0],
+  [15, 11, "Osula", "NEW", "IPS (A)", 0.38, 32, 14, 0, 0],
+  [15, 12, "Solanke", "TOT", "HUL (A)", 0.36, 30, 90, 1, 0],
+  [15, 13, "Cunha", "MUN", "CRY (A)", 0.35, 29, 0, 0, 0],
+  [15, 14, "Buendía", "AVL", "COV (A)", 0.35, 29, 34, 0, 0],
+  [15, 15, "Barry", "EVE", "BHA (A)", 0.33, 28, 62, 1, 0],
+  [15, 16, "Georginio", "BHA", "EVE (H)", 0.33, 28, 17, 0, 0],
+  [15, 17, "Calvert-Lewin", "LEE", "LIV (A)", 0.33, 28, 90, 1, 0],
+  [15, 18, "Semenyo", "MCI", "CHE (H)", 0.32, 28, 45, 1, 0],
+  [15, 19, "McBurnie", "HUL", "TOT (H)", 0.32, 28, 55, 1, 1],
+  [15, 20, "Igor Jesus", "NFO", "SUN (A)", 0.31, 27, 0, 0, 0],
+  [15, 21, "Gibbs-White", "NFO", "SUN (A)", 0.31, 27, 90, 1, 0],
+  [15, 22, "Eze", "ARS", "BOU (H)", 0.31, 26, 8, 0, 0],
+  [15, 23, "Thomas-Asante", "COV", "AVL (H)", 0.29, 25, 72, 1, 0],
+  [15, 24, "Emersonn", "IPS", "NEW (H)", 0.29, 25, 45, 1, 0],
+  [15, 25, "Palmer", "CHE", "MCI (A)", 0.27, 24, 90, 1, 1],
+  [15, 26, "Delap", "NFO", "SUN (A)", 0.27, 24, 83, 1, 1],
+  [15, 27, "Gakpo", "LIV", "LEE (H)", 0.27, 24, 90, 1, 0],
+  [15, 28, "Madueke", "ARS", "BOU (H)", 0.27, 23, 71, 1, 0],
+  [15, 29, "Manzambi", "AVL", "COV (A)", 0.27, 23, 55, 1, 1],
+  [15, 30, "Szoboszlai", "LIV", "LEE (H)", 0.25, 22, 90, 1, 0],
+  [15, 31, "Groß", "BHA", "EVE (H)", 0.25, 22, 90, 1, 1],
+  [15, 32, "Gómez", "BHA", "EVE (H)", 0.25, 22, 90, 1, 0],
+  [15, 33, "O. Dango", "BRE", "FUL (A)", 0.25, 22, 60, 1, 0],
+  [15, 34, "Rogers", "CHE", "MCI (A)", 0.23, 21, 90, 1, 1],
+  [15, 35, "Wirtz", "LIV", "LEE (H)", 0.23, 20, 90, 1, 0],
+  [15, 36, "De Cuyper", "BHA", "EVE (H)", 0.23, 20, 90, 1, 0],
+  [15, 37, "Rudoni", "COV", "AVL (H)", 0.23, 20, 90, 1, 0],
+  [15, 38, "Anthony", "BRE", "FUL (A)", 0.23, 20, 90, 1, 1],
+  [15, 39, "Enzo Fernández", "MCI", "CHE (H)", 0.23, 20, 90, 1, 0],
+  [15, 40, "Doku", "MCI", "CHE (H)", 0.23, 20, 90, 1, 0],
+];
+
+// Notes for a gameweek's projections
+const PLAYER_GOALS_NOTES = { 13: 'No player markets were up for Tottenham v Fulham, so neither side has a player here.' };
+
 const XG = {
     "1-ARS-COV": [2.30, 0.30],
     "1-BHA-AVL": [3.51, 0.54],
@@ -624,6 +778,68 @@ const XG = {
     for (const v of [g.pf, g.xf, g.pa, g.xa]) cell(tr, v.toFixed(2), 'pr-r');
     xgBody.append(tr);
   });
+
+  // Player goal projections vs goals scored
+  (() => {
+    const gws = [...new Set(PLAYER_GOALS.map((r) => r[0]))].sort((a, b) => a - b);
+    if (!gws.length) { document.getElementById('player-goals').hidden = true; return; }
+    const tabs = document.getElementById('pg-tabs');
+    let pick = String(gws[gws.length - 1]);
+    const draw = () => {
+      const rows = PLAYER_GOALS.filter((r) => String(r[0]) === pick).sort((a, b) => a[1] - b[1]);
+      const st = rows.filter((r) => r[8]);
+      const V = {
+        goals: st.reduce((a, r) => a + r[9], 0),
+        xgoals: st.reduce((a, r) => a + r[5], 0).toFixed(1),
+        starters: st.length,
+        scorers: st.filter((r) => r[9] > 0).length,
+        xscorers: (st.reduce((a, r) => a + r[6], 0) / 100).toFixed(1),
+      };
+      const top = rows.slice(0, 10).filter((r) => r[9] > 0);
+      V.top10 = top.length;
+      V.top10names = top.length ? top.map((r) => r[2]).join(', ') : 'none of them';
+      document.querySelectorAll('#player-goals [data-pg]').forEach((el) => { el.textContent = String(V[el.dataset.pg]); });
+      const bench = rows.filter((r) => !r[8]);
+      const benchGoals = bench.filter((r) => r[9] > 0);
+      document.getElementById('pg-extra').textContent = bench.length
+        ? 'Not counted in the totals because they didn’t start: ' + bench.map((r) => r[7] ? `${r[2]} (came off the bench${r[9] ? `, scored ${r[9]}` : ''})` : `${r[2]} (didn’t play)`).join(', ') + '.'
+        : '';
+      const note = PLAYER_GOALS_NOTES[pick];
+      if (note) document.getElementById('pg-extra').textContent += (bench.length ? ' ' : '') + note;
+      const body = document.getElementById('pg-rows'); body.replaceChildren();
+      for (const [, rank, name, team, opp, g, p1, mins, started, goals] of rows) {
+        const tr = document.createElement('tr');
+        if (goals > 0) tr.className = 'pr-pg-hit';
+        cell(tr, rank, 'pr-r');
+        const td = document.createElement('td'); td.append(club(team)); 
+        const n = document.createElement('span'); n.className = 'pr-pg-name'; n.textContent = name; td.firstChild.replaceChild(n, td.firstChild.lastChild);
+        tr.append(td);
+        cell(tr, opp, 'pr-hide-sm pr-muted');
+        cell(tr, g.toFixed(2), 'pr-r');
+        cell(tr, p1 + '%', 'pr-r pr-muted pr-hide-sm');
+        cell(tr, started ? mins : mins ? mins + ' (sub)' : 'Didn’t play', 'pr-r' + (started ? ' pr-muted' : ''));
+        cell(tr, goals || '–', 'pr-r pr-pg-goals');
+        body.append(tr);
+      }
+    };
+    const choose = (v, focus) => {
+      pick = v;
+      tabs.querySelectorAll('.pr-tab').forEach((b) => { const on = b.dataset.v === v; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
+      draw();
+    };
+    gws.forEach((g, i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'pr-tab'; b.textContent = 'GW' + g; b.dataset.v = String(g);
+      b.setAttribute('role', 'tab'); b.setAttribute('aria-label', 'Gameweek ' + g);
+      b.addEventListener('click', () => choose(String(g)));
+      b.addEventListener('keydown', (ev) => {
+        const j = ev.key === 'ArrowRight' ? i + 1 : ev.key === 'ArrowLeft' ? i - 1 : null;
+        if (j === null) return; ev.preventDefault(); choose(String(gws[(j + gws.length) % gws.length]), true);
+      });
+      tabs.append(b);
+    });
+    choose(pick);
+  })();
 
   // By team hit rates
   const teams = new Map();
