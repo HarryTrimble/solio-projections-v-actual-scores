@@ -221,7 +221,7 @@ a { color: var(--c1); }
     <div id="pg-total-wrap" hidden>
       <div class="pr-scroll">
         <table class="pr-table pr-pg-table">
-          <thead><tr><th>Player</th><th class="pr-r">Market projection</th><th class="pr-r">xG</th><th class="pr-r">Goals</th><th class="pr-r">+/−</th></tr></thead>
+          <thead><tr><th>Player</th><th class="pr-r">Market projection</th><th class="pr-r">Goals</th><th class="pr-r">+/−</th><th class="pr-r">Actual xG</th></tr></thead>
           <tbody id="pg-total"></tbody>
         </table>
       </div>
@@ -235,7 +235,7 @@ a { color: var(--c1); }
     </div>
     <div class="pr-scroll" id="pg-week-wrap">
       <table class="pr-table pr-pg-table">
-        <thead><tr><th class="pr-r pr-hide-sm">#</th><th>Player</th><th class="pr-hide-sm">Opp</th><th class="pr-r">Market projection</th><th class="pr-r pr-hide-sm">1+</th><th class="pr-r">Mins</th><th class="pr-r">xG</th><th class="pr-r">Goals</th></tr></thead>
+        <thead><tr><th class="pr-r pr-hide-sm">#</th><th>Player</th><th class="pr-hide-sm">Opp</th><th class="pr-r">Market projection</th><th class="pr-r pr-hide-sm">1+</th><th class="pr-r">Mins</th><th class="pr-r">Goals</th><th class="pr-r">Actual xG</th></tr></thead>
         <tbody id="pg-rows"></tbody>
       </table>
     </div>
@@ -1374,7 +1374,7 @@ const XG = {
       };
       document.querySelectorAll('#player-goals [data-pg]').forEach((el) => { el.textContent = String(V[el.dataset.pg]); });
       subStarters.textContent = `by all ${list.length} listings across ${gws.length} gameweeks`;
-      document.getElementById('pg-extra').textContent = 'Every listed player’s projected goals added up, against their xG and the goals they actually scored in those gameweeks, whether they started or not. Blue means a player scored 2 or more goals above the market projection; orange means 2 or more below.';
+      document.getElementById('pg-extra').textContent = 'Every listed player’s projected goals added up, against the goals they actually scored and their actual xG in those gameweeks, whether they started or not. Blue means a player scored 2 or more goals above the market projection; orange means 2 or more below.';
       const P = new Map();
       for (const r of list) {
         const p = P.get(r[2]) || { name: r[2], team: r[3], gw: 0, n: 0, x: 0, g: 0, xg: 0 };
@@ -1394,9 +1394,9 @@ const XG = {
         const n = document.createElement('span'); n.className = 'pr-pg-name'; n.textContent = p.name; td.firstChild.replaceChild(n, td.firstChild.lastChild);
         tr.append(td);
         cell(tr, p.x.toFixed(2), 'pr-r');
-        cell(tr, p.xg.toFixed(2), 'pr-r pr-muted');
         cell(tr, p.g, 'pr-r pr-pg-goals');
         cell(tr, (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d).toFixed(2), 'pr-r' + (d < 0 ? ' pr-muted' : ''));
+        cell(tr, p.xg.toFixed(2), 'pr-r pr-muted');
         body.append(tr);
       }
       const more = document.getElementById('pg-more');
@@ -1461,8 +1461,8 @@ const XG = {
         cell(tr, g.toFixed(2), 'pr-r');
         cell(tr, p1 + '%', 'pr-r pr-muted pr-hide-sm');
         cell(tr, started ? mins : mins ? mins + ' (sub)' : 'Didn’t play', 'pr-r' + (started ? ' pr-muted' : ''));
-        cell(tr, mins ? xg.toFixed(2) : '–', 'pr-r pr-muted');
         cell(tr, goals || '–', 'pr-r pr-pg-goals');
+        cell(tr, mins ? xg.toFixed(2) : '–', 'pr-r pr-muted');
         body.append(tr);
       }
     };
