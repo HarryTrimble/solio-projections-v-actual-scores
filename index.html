@@ -1467,7 +1467,7 @@ const XG = {
   let pick = String(gws.length ? gws[gws.length - 1].gw : 'all');
   const tabsEl = document.getElementById('gw-tabs');
   const rowsEl = document.getElementById('match-rows');
-  const opts = [...gws.map((g) => [String(g.gw), 'GW' + g.gw, 'Gameweek ' + g.gw]), ['all', 'All', 'All gameweeks']];
+  const opts = [...gws.map((g) => [String(g.gw), 'GW' + g.gw, 'Gameweek ' + g.gw])];
 
   const drawMatches = () => {
     rowsEl.replaceChildren();
