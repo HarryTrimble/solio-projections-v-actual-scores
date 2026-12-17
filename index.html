@@ -117,6 +117,8 @@ a { color: var(--c1); }
 .pr-pg-more:hover { border-color: var(--ok); }
 .pr-pg-more:focus-visible { outline: 2px solid var(--ok); outline-offset: 2px; }
 .pr-pg-table .pr-muted { color: var(--muted); }
+.pr-pg-table th { white-space: normal; vertical-align: bottom; }
+@media (max-width: 480px) { .pr-pg-table th, .pr-pg-table td { padding-left: .3rem; padding-right: .3rem; } .pr-pg-table th { letter-spacing: 0; } }
 .pr-pg-table tr.pr-pg-hit td { background: var(--orange-cell); }
 .pr-pg-table .pr-pg-goals { font-weight: 700; }
 .pr-foot { font-size: .8rem; color: var(--muted); }
@@ -215,7 +217,7 @@ a { color: var(--c1); }
     <div id="pg-total-wrap" hidden>
       <div class="pr-scroll">
         <table class="pr-table pr-pg-table">
-          <thead><tr><th>Player</th><th class="pr-r">Proj.</th><th class="pr-r">Goals</th><th class="pr-r">+/−</th></tr></thead>
+          <thead><tr><th>Player</th><th class="pr-r">Market projection</th><th class="pr-r">Goals</th><th class="pr-r">+/−</th></tr></thead>
           <tbody id="pg-total"></tbody>
         </table>
       </div>
@@ -229,7 +231,7 @@ a { color: var(--c1); }
     </div>
     <div class="pr-scroll" id="pg-week-wrap">
       <table class="pr-table pr-pg-table">
-        <thead><tr><th class="pr-r">#</th><th>Player</th><th class="pr-hide-sm">Opp</th><th class="pr-r">Proj.</th><th class="pr-r pr-hide-sm">1+</th><th class="pr-r">Mins</th><th class="pr-r">Goals</th></tr></thead>
+        <thead><tr><th class="pr-r">#</th><th>Player</th><th class="pr-hide-sm">Opp</th><th class="pr-r">Market projection</th><th class="pr-r pr-hide-sm">1+</th><th class="pr-r">Mins</th><th class="pr-r">Goals</th></tr></thead>
         <tbody id="pg-rows"></tbody>
       </table>
     </div>
