@@ -236,7 +236,7 @@ body {
   <details class="pr-foot">
     <summary>How it’s counted</summary>
     <p>Solio Analytics (@robtfpl) publishes each team’s projected goals from sharp betting markets before every gameweek; these are the final updates. To judge them like a scoreline, each team’s projected goals is rounded down to a whole number, so 1.84 v 0.95 becomes 1–0 and 2.67 v 0.53 becomes 2–0. Results, exact scores, backed the wrong team, clean sheets, teams scoring 2+ and the league table all use that rounded-down scoreline: a clean sheet is called when the opponent is projected under 1 goal, and 2+ is called when a team is projected 2 goals or more. Solio’s clean sheet percentages aren’t used.</p>
-    <p>Projections were copied from Solio’s weekly graphics. Results are full-time scores. Match xG comes from xG Stat; gameweek 2, Newcastle v Everton and gameweeks 11–14 aren’t included yet, so they show a dash and are left out of the xG comparison.</p>
+    <p>Projections were copied from Solio’s weekly graphics. Results are full-time scores. Match xG comes from xG Stat; gameweek 2, Newcastle v Everton and gameweeks 11–15 aren’t included yet, so they show a dash and are left out of the xG comparison.</p>
   </details>
 </div>
 
@@ -385,6 +385,16 @@ const MATCHES = [
   [14, "NFO", "BHA", 1.17, 1.43, 23, 31, 0, 0],
   [14, "EVE", "FUL", 1.41, 1.21, 29, 24, 2, 2],
   [14, "TOT", "ARS", 1.05, 1.57, 19, 33, 1, 1],
+  [15, "FUL", "BRE", 1.24, 1.57, 20, 28, 0, 2],
+  [15, "IPS", "NEW", 1.30, 1.75, 16, 26, 0, 3],
+  [15, "LIV", "LEE", 1.74, 1.23, 28, 16, 0, 0],
+  [15, "MCI", "CHE", 2.09, 1.20, 29, 11, 3, 3],
+  [15, "ARS", "BOU", 1.87, 0.94, 38, 14, 4, 1],
+  [15, "BHA", "EVE", 1.89, 1.04, 34, 13, 2, 1],
+  [15, "SUN", "NFO", 0.93, 1.31, 25, 38, 2, 2],
+  [15, "COV", "AVL", 1.25, 1.80, 16, 28, 0, 6],
+  [15, "CRY", "MUN", 1.46, 1.77, 15, 21, 2, 1],
+  [15, "HUL", "TOT", 0.98, 1.66, 17, 36, 2, 0],
 ];
 
 // Actual match xG from xG Stat: "gameweek-HOME-AWAY": [home xG, away xG]
