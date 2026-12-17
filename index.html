@@ -120,6 +120,7 @@ a { color: var(--c1); }
 .pr-pg-table th { white-space: normal; vertical-align: bottom; }
 @media (max-width: 480px) { .pr-pg-table th, .pr-pg-table td { padding-left: .3rem; padding-right: .3rem; } .pr-pg-table th { letter-spacing: 0; } }
 .pr-pg-table tr.pr-pg-hit td { background: var(--orange-cell); }
+.pr-pg-table tr.pr-pg-miss td { background: var(--blue-cell); }
 .pr-pg-table .pr-pg-goals { font-weight: 700; }
 .pr-foot { font-size: .8rem; color: var(--muted); }
 .pr-foot summary { cursor: pointer; }
@@ -1370,7 +1371,7 @@ const XG = {
       };
       document.querySelectorAll('#player-goals [data-pg]').forEach((el) => { el.textContent = String(V[el.dataset.pg]); });
       subStarters.textContent = `by all ${list.length} listings across ${gws.length} gameweeks`;
-      document.getElementById('pg-extra').textContent = 'Every listed player’s projected goals added up, against the goals they actually scored, whether they started or not. Highlighted players scored more than projected.';
+      document.getElementById('pg-extra').textContent = 'Every listed player’s projected goals added up, against the goals they actually scored, whether they started or not. Orange means a player scored 2 or more goals above the market projection; blue means 2 or more below.';
       const P = new Map();
       for (const r of list) {
         const p = P.get(r[2]) || { name: r[2], team: r[3], gw: 0, n: 0, x: 0, g: 0 };
@@ -1384,7 +1385,8 @@ const XG = {
       for (const p of shown) {
         const tr = document.createElement('tr');
         const d = Math.round((p.g - p.x) * 100) / 100;
-        if (d > 0) tr.className = 'pr-pg-hit';
+        if (d >= 2) tr.className = 'pr-pg-hit';
+        else if (d <= -2) tr.className = 'pr-pg-miss';
         const td = document.createElement('td'); td.append(club(p.team));
         const n = document.createElement('span'); n.className = 'pr-pg-name'; n.textContent = p.name; td.firstChild.replaceChild(n, td.firstChild.lastChild);
         tr.append(td);
