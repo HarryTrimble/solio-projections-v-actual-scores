@@ -179,6 +179,20 @@ a { color: var(--c1); }
     </div>
   </section>
 
+  <section class="pr-card" id="matches">
+    <h2>Match by match</h2>
+    <div class="pr-tabs" role="tablist" aria-label="Gameweek" id="gw-tabs"></div>
+    <p class="pr-note">Solio’s projected goals next to the real score and the match xG, home team first. Result and Score are judged on the projections rounded down to whole goals.</p>
+    <div class="pr-scroll">
+      <table class="pr-table">
+        <thead><tr>
+          <th class="pr-hide-sm">GW</th><th>Match</th><th class="pr-c">Solio</th><th class="pr-c">Actual</th><th class="pr-c">Final xG</th><th class="pr-c">Result</th><th class="pr-c">Score</th>
+        </tr></thead>
+        <tbody id="match-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
   <section class="pr-fpl" id="vs-xg">
     <div>
       <h2 class="pr-section-h">Projections vs xG</h2>
@@ -204,34 +218,18 @@ a { color: var(--c1); }
     <div class="pr-chart" id="gw-chart"></div>
   </section>
 
-  <div class="pr-grid">
-    <section class="pr-card" id="matches">
-      <h2>Match by match</h2>
-      <div class="pr-tabs" role="tablist" aria-label="Gameweek" id="gw-tabs"></div>
-      <p class="pr-note">Solio’s projected goals next to the real score and the match xG, home team first. Result and Score are judged on the projections rounded down to whole goals.</p>
-      <div class="pr-scroll">
-        <table class="pr-table">
-          <thead><tr>
-            <th class="pr-hide-sm">GW</th><th>Match</th><th class="pr-c">Solio</th><th class="pr-c">Actual</th><th class="pr-c">Final xG</th><th class="pr-c">Result</th><th class="pr-c">Score</th>
-          </tr></thead>
-          <tbody id="match-rows"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="pr-card" id="by-team">
-      <h2>Which teams the market reads best</h2>
-      <p class="pr-note">Hit rates in games involving each team, home or away, best result rate first.</p>
-      <div class="pr-scroll">
-        <table class="pr-table">
-          <thead><tr>
-            <th>Team</th><th class="pr-r">Games</th><th class="pr-r">Result %</th><th class="pr-r">Score %</th>
-          </tr></thead>
-          <tbody id="team-rows"></tbody>
-        </table>
-      </div>
-    </section>
-  </div>
+  <section class="pr-card" id="by-team">
+    <h2>Which teams the market reads best</h2>
+    <p class="pr-note">Hit rates in games involving each team, home or away, best result rate first.</p>
+    <div class="pr-scroll">
+      <table class="pr-table">
+        <thead><tr>
+          <th>Team</th><th class="pr-r">Games</th><th class="pr-r">Result %</th><th class="pr-r">Score %</th>
+        </tr></thead>
+        <tbody id="team-rows"></tbody>
+      </table>
+    </div>
+  </section>
 
 
   <section class="pr-card" id="league-table">
