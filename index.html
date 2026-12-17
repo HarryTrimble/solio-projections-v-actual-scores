@@ -2,27 +2,22 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
+<meta name="theme-color" content="#090c13">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Solio projections vs actual result</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
-  color-scheme: light;
-  --bg: #f6f6f4; --panel: #ffffff; --fg: #1d1d1b; --muted: #6a6a66; --line: #e3e3df;
-  --ok: #1a7f37; --c0: #2f6bd6; --c1: #e07b28; --grid: #ececea; --axis: #c9c9c4;
-  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
-  --radius: 10px; --pad: 1.25rem; --gap: 1rem;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --bg: #161616; --panel: #212121; --fg: #ececea; --muted: #a2a29d; --line: #343432;
-    --ok: #4cc26e; --c0: #6c9bf0; --c1: #f0a05c; --grid: #2c2c2a; --axis: #4a4a47;
-  }
+  color-scheme: dark;
+  --bg: #090c13; --panel: #121722; --cell: #1a2130; --fg: #ffffff; --muted: #8e97ab; --line: #252c3b;
+  --ok: #f15a24; --c0: #2c6cb0; --c1: #f15a24; --grid: #1d2331; --axis: #394155;
+  --blue-cell: #0f2a47; --orange-cell: #5a2512;
+  --sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: var(--sans);
+  --radius: 6px; --pad: 1.25rem; --gap: 1rem;
 }
 * { box-sizing: border-box; }
 html { scroll-padding-top: env(safe-area-inset-top, 0px); }
@@ -35,13 +30,14 @@ body {
 .pr-head { display: flex; align-items: flex-end; gap: 1.5rem; border-bottom: 1px solid var(--line); }
 .pr-head-text { flex: 1 1 auto; min-width: 0; padding-bottom: var(--pad); }
 .pr-james { flex: 0 0 auto; display: block; height: clamp(130px, 22vw, 220px); width: auto; margin-bottom: -1px; }
-.pr-head h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.15; margin: 0; }
+.pr-head h1 { font-family: var(--sans); font-weight: 800; font-size: clamp(1.9rem, 4.5vw, 2.8rem); line-height: 1.05; letter-spacing: -0.02em; margin: 0; }
+.pr-head h1 .pr-accent { color: var(--c1); }
 .pr-season { margin: .3rem 0 0; color: var(--muted); font-size: .8rem; }
 .pr-takeaway { margin: .75rem 0 0; max-width: 62ch; }
 .pr-takeaway b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .pr-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--gap); }
 .pr-tile, .pr-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--pad); }
-.pr-num { display: block; font-family: var(--serif); font-weight: 400; font-size: 2.6rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pr-num { display: block; font-family: var(--sans); font-weight: 700; font-size: 2.6rem; letter-spacing: -0.01em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .pr-label { display: block; margin-top: .3rem; }
 .pr-sub { display: block; font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .pr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: var(--gap); align-items: start; }
@@ -73,12 +69,11 @@ body {
 .pr-league .pr-pts { font-weight: 600; }
 .pr-league td:last-child { white-space: nowrap; }
 .pr-league .pr-up { color: var(--ok); }
-.pr-league .pr-down { color: #c2412d; }
-@media (prefers-color-scheme: dark) { .pr-league .pr-down { color: #f07a63; } }
+.pr-league .pr-down { color: var(--muted); }
+.pr-league .pr-up { color: var(--c1); }
 .pr-league tbody tr:nth-child(4) td, .pr-league tbody tr:nth-child(17) td { border-bottom: 2px solid var(--axis); }
 .pr-club { display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap; }
-.pr-dot { flex: 0 0 auto; width: .95rem; height: .95rem; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.2); }
-@media (prefers-color-scheme: dark) { .pr-dot { box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); } }
+.pr-dot { flex: 0 0 auto; width: .95rem; height: .95rem; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(255,255,255,.3); }
 .pr-vs { color: var(--muted); margin: 0 .4rem; }
 @media (max-width: 560px) {
   body { padding-left: max(.85rem, env(safe-area-inset-left, 0px)); padding-right: max(.85rem, env(safe-area-inset-right, 0px)); }
@@ -100,6 +95,19 @@ body {
   .pr-dot { display: none; }
 }
 .pr-proj { white-space: nowrap; }
+.pr-head { position: relative; padding: 1.25rem 1.25rem 0; border: 0; border-bottom: 1px solid var(--line); }
+.pr-head::before, .pr-head::after { content: ""; position: absolute; top: 0; width: 1.4rem; height: 1.4rem; border-top: 3px solid var(--c1); }
+.pr-head::before { left: 0; border-left: 3px solid var(--c1); }
+.pr-head::after { right: 0; border-right: 3px solid var(--c1); }
+.pr-season { color: var(--muted); }
+.pr-tile, .pr-card { background: var(--panel); border-color: var(--line); }
+.pr-card h2, .pr-section-h { font-weight: 700; letter-spacing: .01em; }
+.pr-table th { text-transform: uppercase; letter-spacing: .06em; font-size: .7rem; color: var(--muted); background: var(--panel); }
+.pr-tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--c1); }
+.pr-proj { background: var(--blue-cell); border-radius: 3px; }
+.pr-yes, .pr-ok { color: var(--c1); }
+.pr-tip { background: var(--cell); border-color: var(--line); box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+a { color: var(--c1); }
 .pr-foot { font-size: .8rem; color: var(--muted); }
 .pr-foot summary { cursor: pointer; }
 .pr-foot p { margin: .3rem 0 0; max-width: 70ch; }
@@ -109,7 +117,7 @@ body {
 <div class="pr">
   <header class="pr-head" id="top">
     <div class="pr-head-text">
-      <h1>Solio projections vs actual result</h1>
+      <h1>Solio projections vs <span class="pr-accent">actual result</span></h1>
       <p class="pr-season">Premier League 2026/27: the betting-market projections Solio Analytics publishes before each gameweek, set against the final whistle</p>
       <p class="pr-takeaway">Across <b data-t="matches">—</b> matches, the projections called the result right <b data-t="result_pct">—</b>% of the time and the exact score <b data-t="score_pct">—</b>% of the time.</p>
     </div>
@@ -736,7 +744,7 @@ const XG = {
   drawChart();
   let lastW = chartEl.clientWidth;
   new ResizeObserver(() => { if (chartEl.clientWidth !== lastW) { lastW = chartEl.clientWidth; drawChart(); } }).observe(chartEl);
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawChart);
+  
   if (document.fonts) document.fonts.ready.then(drawChart);
 })();
 </script>
